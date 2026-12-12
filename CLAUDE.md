@@ -68,6 +68,36 @@ Guidance for Claude Code when working in this repository. See README.md for what
 - **Input switching:** `Intent("com.toptech.tv.action.HDMI2").setClassName("com.toptech.tvmenu", "com.toptech.tvmenu.MainActivity")`.
 - **Sideloaded apps "do not exist"?** Check `ro.sys.safemode` first. Safe Mode hides all user apps. See "Safe Mode at boot is blocked" above.
 
+## Releases (GitHub)
+
+The repo is **public** (`uthmana/tv-launcher`). Never put IP addresses, names, emails or local paths in commits, the README, CLAUDE.md or release notes. Commits use the GitHub noreply email, which is set in this repo's git config.
+
+- **Current release:** `v1.0`, tagging the code on `main`. Its asset is `tv-launcher-1.0.apk`:
+  - APK SHA-256: `5e1d7d4e1d7042bc80b5db5a5d22e93fd17b1d1ae287801940473a0bfd99e257`
+  - signing cert SHA-256: `b0c8a144f0a7b756aafec87f1285618719550741d588ad33c0c8e5a928aa64eb`
+- **Release notes have four sections, in this order:**
+  1. **Highlights**
+  2. **Install:** the steps end with turning debugging off. It also has the Safe Mode check: `getprop ro.sys.safemode`, then `safe_boot_disallowed 1`.
+  3. **Securing your TV (recommended):** the four hardening steps (close ADB including `persist.adb.tcp.port`, disable the four casting receivers, block unknown sources, block boot Safe Mode), the result ("no listening TCP ports with ADB off"), what can't be fixed (patch level, WebView v66, Chrome needs a Play sign-in), and a link to the README section.
+  4. **Details:** package, version, SDKs, size, APK and signing-cert SHA-256.
+- **Keep three places in sync** when the TV setup or install steps change:
+  - this file's "Current TV state"
+  - README → "Securing the TV (recommended)" (anchor `#securing-the-tv-recommended`, which the release notes link to)
+  - the release notes' "Securing your TV"
+- **Editing notes only:**
+  ```bash
+  gh release view vX --json body --jq .body > notes.md   # edit notes.md
+  gh release edit vX --notes-file notes.md
+  ```
+  This doesn't touch the APK. Afterwards, check that the downloaded asset's SHA-256 still matches the Details table.
+- **New release:**
+  1. Bump `versionCode` and `versionName`.
+  2. Run `./gradlew clean assembleRelease` from a clean tree.
+  3. Verify the APK: `apksigner verify --print-certs` must show the same cert SHA-256, and `aapt dump badging` must show it isn't debuggable.
+  4. Copy it to `tv-launcher-<version>.apk` and record its SHA-256.
+  5. Run `gh release create v<version> <apk> --target main --title "TV Launcher <version>" --notes-file …`, using the four-section layout.
+  6. Check that the anonymous download's checksum matches.
+
 ## Never commit
 
 `keystore.properties`, `signing/`, `local.properties`, `build/` and `.gradle/`. All are in `.gitignore`. Check `git diff --cached --name-only` before committing.
