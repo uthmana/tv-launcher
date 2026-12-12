@@ -6,6 +6,24 @@ A minimal home screen for Android TV, built with Jetpack Compose. It targets low
 
 *Running on the TV it was built for (1280×720).*
 
+## Download
+
+**Latest release: [v1.0](https://github.com/uthmana/tv-launcher/releases/tag/v1.0)**. Download [`tv-launcher-1.0.apk`](https://github.com/uthmana/tv-launcher/releases/download/v1.0/tv-launcher-1.0.apk). It's 0.9 MB, needs Android 6.0+ on an Android TV, and is signed and minified.
+
+The release notes include install steps and the TV security checklist. To check that a download is genuine, compare it with these values:
+
+| | SHA-256 |
+|---|---|
+| APK | `5e1d7d4e1d7042bc80b5db5a5d22e93fd17b1d1ae287801940473a0bfd99e257` |
+| Signing certificate | `b0c8a144f0a7b756aafec87f1285618719550741d588ad33c0c8e5a928aa64eb` |
+
+```bash
+shasum -a 256 tv-launcher-1.0.apk                      # must match the APK value
+apksigner verify --print-certs tv-launcher-1.0.apk     # "certificate SHA-256 digest" must match
+```
+
+Every release is signed with the same key, so updates install over the previous version and keep your favorites.
+
 ## Features
 
 - **Hero panel:** large title and hint for whatever is focused: an app, an input, Settings or All apps. With nothing focused it shows a time-based greeting.
@@ -46,15 +64,16 @@ Without this file, `assembleRelease` produces an unsigned APK. `keystore.propert
 ## Install on a TV
 
 1. On the TV, enable Developer options and turn on network or USB debugging.
-2. Install the APK:
+2. Install the APK, either the [downloaded release](#download) or your own build:
    ```bash
    adb connect <tv-ip>:5555
-   adb install -r app/build/outputs/apk/release/app-release.apk
+   adb install -r tv-launcher-1.0.apk      # or: app/build/outputs/apk/release/app-release.apk
    adb shell cmd package set-home-activity dev.local.tvlauncher/.MainActivity
    ```
+   You can also skip ADB: copy the APK to the TV, open it with a file manager, then press Home and choose **TV Launcher → Always**.
 3. Turn debugging off again afterwards: switch off USB debugging in Developer options, or run `adb shell settings put global adb_enabled 0`. See [Securing the TV](#securing-the-tv-recommended): on these TVs, leaving ADB on is a serious risk.
 
-A release build and a debug build are signed with different keys, so you can't install one over the other. Uninstall first; this resets favorites.
+A release build and a debug build are signed with different keys, so you can't install one over the other. Uninstall first; this resets favorites. The same applies to a release you build yourself with your own key: it can't update the official release.
 
 ## Remote controls
 
