@@ -2,6 +2,10 @@
 
 A minimal home screen for Android TV, built with Jetpack Compose. It targets low-end Android 9+ TVs: it was made for a Toptech/MediaTek `mt5862` smart TV with about 0.9 GB of RAM and a 1280×720 screen.
 
+![TV Launcher home screen: hero text on the left, Favorites carousel with the focused card enlarged, and the dock with app glyphs, HDMI 2, Settings and All apps](docs/screenshot.png)
+
+*Running on the TV it was built for (1280×720).*
+
 ## Features
 
 - **Hero panel:** large title and hint for whatever is focused: an app, an input, Settings or All apps. With nothing focused it shows a time-based greeting.
