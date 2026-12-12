@@ -52,7 +52,7 @@ Without this file, `assembleRelease` produces an unsigned APK. `keystore.propert
    adb install -r app/build/outputs/apk/release/app-release.apk
    adb shell cmd package set-home-activity dev.local.tvlauncher/.MainActivity
    ```
-3. Turn debugging off again afterwards.
+3. Turn debugging off again afterwards: switch off USB debugging in Developer options, or run `adb shell settings put global adb_enabled 0`. See [Securing the TV](#securing-the-tv-recommended): on these TVs, leaving ADB on is a serious risk.
 
 A release build and a debug build are signed with different keys, so you can't install one over the other. Uninstall first; this resets favorites.
 
@@ -71,6 +71,30 @@ A release build and a debug build are signed with different keys, so you can't i
 - **Input switching** starts the vendor TV app with an action-only intent: `com.toptech.tv.action.HDMI2` on `com.toptech.tvmenu/.MainActivity`. Other actions: `HDMI1`, `HDMI3`, `AV1`, `AV2`, `TV`, `ATV`, `DTV`, `VGA`, `YPBPR`, `USB`. The source button is hidden on devices without that app.
 - **Safe Mode** hides every user-installed app, launchers included. If a sideloaded launcher "does not exist" on the TV, check `adb shell getprop ro.sys.safemode`. A faulty panel key held at boot can trigger Safe Mode; setting `settings put global safe_boot_disallowed 1` prevents that.
 - **The OK button** on this TV's remote reports an ordinary tap as held for about one second. That's why pinning needs a 2-second hold.
+
+## Securing the TV (recommended)
+
+Toptech/MediaTek TVs like the one this launcher was built for ship with an Android 9 `userdebug` firmware, a January 2021 security patch and several network services open by default. The steps below were applied and verified on the target TV. Each one can be undone.
+
+Run them over ADB, then switch ADB off last. Check what is listening first:
+
+```bash
+adb shell "cat /proc/net/tcp /proc/net/tcp6"   # state 0A rows are listening ports; map their uid with: pm list packages -U
+```
+
+| Risk | Fix | Undo |
+|---|---|---|
+| **Open ADB over Wi-Fi.** The firmware has `ro.adb.secure=0` (no authorization prompt) and is `userdebug`, so anyone on your network can get a root shell. Network ADB also turns itself back on after every restart. | `adb shell setprop persist.adb.tcp.port ""`, then **last of all** `adb shell settings put global adb_enabled 0` | Turn on USB debugging in Developer options |
+| **Screen-mirroring receivers** accept connections from anyone on the network (about 15 open ports). | `adb shell pm disable-user --user 0 com.ecloud.eshare.server` (EShare), and the same for `com.ecloud.eairplay` (iMirror), `com.mediatek.androidbox` (Wi-Fi Display Sink) and `com.ecloud.emedia` (EDLNA) | `adb shell pm enable <package>`, or Settings → Apps → *app* → Enable |
+| **Apps can install other apps** from outside the Play Store. | `adb shell settings put secure install_non_market_apps 0` | Set it back to `1` |
+| **Boot-time Safe Mode** hides this launcher and every other user-installed app. Some panels report a key as held at boot. | `adb shell settings put global safe_boot_disallowed 1` | `adb shell settings delete global safe_boot_disallowed` |
+
+With all of this applied, the target TV has **no listening TCP ports** while ADB is off. Disabling the casting apps means phones and PCs can no longer cast to the TV. EShare stays in the launcher's Favorites but is hidden until it's turned back on.
+
+**What can't be fixed from the TV:**
+- **Security patches:** the patch level (2021) only changes with a firmware update from the manufacturer.
+- **Web engine:** the built-in WebView (AOSP `com.android.webview`) can't be replaced or updated, because the firmware accepts only that provider. Avoid unfamiliar websites on these TVs.
+- **Chrome:** it can only be updated through Google Play, which needs a Google sign-in on the TV.
 
 ## Project layout
 
