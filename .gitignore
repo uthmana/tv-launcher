@@ -1,0 +1,5 @@
+keystore.properties
+signing/
+local.properties
+build/
+.gradle/
