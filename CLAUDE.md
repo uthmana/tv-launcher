@@ -80,6 +80,13 @@ The repo is **public** (`uthmana/tv-launcher`). Never put IP addresses, names, e
   2. **Install:** the steps end with turning debugging off. It also has the Safe Mode check: `getprop ro.sys.safemode`, then `safe_boot_disallowed 1`.
   3. **Securing your TV (recommended):** the four hardening steps (close ADB including `persist.adb.tcp.port`, disable the four casting receivers, block unknown sources, block boot Safe Mode), the result ("no listening TCP ports with ADB off"), what can't be fixed (patch level, WebView v66, Chrome needs a Play sign-in), and a link to the README section.
   4. **Details:** package, version, SDKs, size, APK and signing-cert SHA-256.
+- **README "Download" section** (right under the screenshot; anchor `#download`, which the Install steps link to) has to match the latest release:
+  - the release tag link and the direct asset URL (`releases/download/v<version>/tv-launcher-<version>.apk`)
+  - size and minimum Android version
+  - the APK SHA-256 (it changes every release)
+  - the signing-cert SHA-256 (it never changes; if it would, stop: the key is wrong)
+  - the APK filename in the `shasum` and `apksigner` verification commands, and in the Install step's `adb install` line
+  - Check that both links return HTTP 200. `raw.githubusercontent.com` caches for a few minutes, so verify pushed README content through `gh api repos/uthmana/tv-launcher/contents/README.md` instead.
 - **Keep three places in sync** when the TV setup or install steps change:
   - this file's "Current TV state"
   - README → "Securing the TV (recommended)" (anchor `#securing-the-tv-recommended`, which the release notes link to)
@@ -97,6 +104,7 @@ The repo is **public** (`uthmana/tv-launcher`). Never put IP addresses, names, e
   4. Copy it to `tv-launcher-<version>.apk` and record its SHA-256.
   5. Run `gh release create v<version> <apk> --target main --title "TV Launcher <version>" --notes-file …`, using the four-section layout.
   6. Check that the anonymous download's checksum matches.
+  7. **Update the README's "Download" section** (see below), then commit and push.
 
 ## Never commit
 
